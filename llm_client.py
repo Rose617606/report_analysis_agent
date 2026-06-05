@@ -1,7 +1,10 @@
 """LLM 客户端 — OpenAI SDK 封装，负责报告生成、对话追问、科目映射建议。"""
 import json
+import logging
 from pathlib import Path
 from openai import OpenAI
+
+logger = logging.getLogger(__name__)
 from config import settings
 from models import CalculatedMetrics, AnalysisReport, ReportModule, ChatMessage
 
@@ -162,7 +165,8 @@ class LLMClient:
                             return json.loads(text[start:end + 1])
                         except json.JSONDecodeError:
                             pass
-            return {}
+            logger.error("LLM response not valid JSON (first 500 chars): %s", text[:500])
+            raise ValueError("LLM 返回内容无法解析为 JSON，报告生成失败")
 
     def _build_report_user_prompt(self, metrics: CalculatedMetrics) -> str:
         """构建报告生成的 user prompt。"""
