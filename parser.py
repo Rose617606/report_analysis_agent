@@ -269,7 +269,14 @@ def _is_category_row(row: pd.Series, col_map: ColumnMapping) -> bool:
 
 
 def _clean_numeric(val) -> float | None:
-    """将各种脏数据转换为 float 或 None。"""
+    """将各种脏数据转换为 float 或 None。
+
+    处理规则：
+    - 百分比 "35%" → 0.35
+    - 货币 "¥1,234.56" → 1234.56
+    - 万元 "12.8万" / "12.8万元" → 128000（乘以 10,000）
+    - 亿元 "1.5亿" / "1.5亿元" → 150000000（乘以 100,000,000）
+    """
     if pd.isna(val):
         return None
     s = str(val).strip()
@@ -277,22 +284,30 @@ def _clean_numeric(val) -> float | None:
     # 特殊值
     if s in ("", "-", "--", "—", "#DIV/0!", "#VALUE!", "#N/A", "#REF!", "N/A", "null", "NULL"):
         return None
+
+    # 检测量级后缀
+    magnitude = 1.0
+    if "亿" in s:
+        magnitude = 100_000_000
+        s = s.replace("亿", "")
+    elif "万" in s:
+        magnitude = 10_000
+        s = s.replace("万", "")
+
     # 百分比 → 小数
     if s.endswith("%"):
         try:
             return float(s[:-1]) / 100
         except ValueError:
             return None
+    # 清理货币符号
+    for ch in ("¥", "$", "€", "元", " "):
+        s = s.replace(ch, "")
     # 纯数字
     try:
-        return float(s)
+        return float(s) * magnitude
     except ValueError:
-        # 货币格式如 "¥1,234.56" 或 "1,234.56元"
-        s = s.replace("¥", "").replace("$", "").replace("€", "").replace("元", "").replace("万", "")
-        try:
-            return float(s)
-        except ValueError:
-            return None
+        return None
 
 
 # ═══════════════════════════════════════════
