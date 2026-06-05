@@ -149,17 +149,26 @@ def _apply_header(df: pd.DataFrame, header_idx: int) -> pd.DataFrame:
     return df
 
 
+# 角色优先级：累计类 > 同期类 > 预算 > 当月实际（字段名含多个关键词时选更具体的）
+_ROLE_PRIORITY = ["prior_ytd", "ytd", "prior_year", "prior_month", "budget", "actual"]
+
+
 def _detect_columns(df: pd.DataFrame) -> ColumnMapping:
-    """从列名中识别各列的语义角色。"""
+    """从列名中识别各列的语义角色，按优先级避免贪婪误判。"""
     result = ColumnMapping()
     all_cols = [str(c).strip() for c in df.columns]
 
     for col in all_cols:
         col_lower = col.lower()
+        # 收集所有匹配的角色
+        matches = []
         for role, keywords in COLUMN_KEYWORDS.items():
             if any(kw in col for kw in keywords) or any(kw in col_lower for kw in keywords):
-                setattr(result, f"{role}_col", col)
-                break
+                matches.append(role)
+        if matches:
+            # 按优先级选最具体的（排最前的胜出）
+            best = min(matches, key=lambda r: _ROLE_PRIORITY.index(r) if r in _ROLE_PRIORITY else 99)
+            setattr(result, f"{best}_col", col)
 
     # 检测期间
     for col in all_cols:
