@@ -255,7 +255,7 @@ if st.session_state.step in (AppStep.MAPPING, AppStep.MAPPING_CONFIRM,
                 c1, c2 = st.columns([2, 1])
                 with c1:
                     st.caption("数值:")
-                    st.json({k: v for k, v in sug["raw_values"].items() if v is not None})
+                    st.json({k: v for k, v in sug.get("values", {}).items() if v is not None})
                 with c2:
                     st.caption("LLM 建议（点击后可用）:")
                     if st.button(f"🤖 获取 AI 建议", key=f"suggest_{i}"):
@@ -281,10 +281,10 @@ if st.session_state.step in (AppStep.MAPPING, AppStep.MAPPING_CONFIRM,
                         am = AccountMapping(
                             standard_category=sug["category"],
                             standard_sub_name=sug["raw_name"],
-                            management_code=llm_sug["suggested_code"],
-                            management_name=llm_sug["suggested_name"],
-                            account_type=AccountType(llm_sug["account_type"]),
-                            controllability_tier=ControllabilityTier(llm_sug["controllability_tier"]),
+                            management_code=llm_sug.get("suggested_code", ""),
+                            management_name=llm_sug.get("suggested_name", ""),
+                            account_type=AccountType(llm_sug.get("account_type", "selling_expense")),
+                            controllability_tier=ControllabilityTier(llm_sug.get("controllability_tier", 2)),
                         )
                         ma = MappedAccount(
                             raw=raw_info.raw,
