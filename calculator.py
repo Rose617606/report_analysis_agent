@@ -45,7 +45,7 @@ def calculate(mapping_result: MappingResult, col_map: ColumnMapping) -> Calculat
         gross_margin, *settings.BENCHMARK_GROSS_MARGIN,
         warn_below=settings.BENCHMARK_GROSS_MARGIN_WARN,
     )
-    result.revenue.reference_range = f"{settings.BENCHMARK_GROSS_MARGIN[0]*100:.0f}%~{settings.BENCHMARK_GROSS_MARGIN[1]*100:.0f}% 行业参考"
+    result.gross_margin.reference_range = f"{settings.BENCHMARK_GROSS_MARGIN[0]*100:.0f}%~{settings.BENCHMARK_GROSS_MARGIN[1]*100:.0f}% 行业参考"
 
     # ═══════════════════════════════════════
     # 费用大类
