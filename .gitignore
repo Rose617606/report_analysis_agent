@@ -28,6 +28,10 @@ Thumbs.db
 *.xlsx
 *.xls
 *.csv
-data/financial-reports/*.pdf
+data/financial-reports/**/*.pdf
 full_report.txt
 report_structure.json
+scripts/convert_pdfs.py
+
+# Claude Code
+.claude/instruction.md
