@@ -249,8 +249,9 @@ if st.session_state.step in (AppStep.MAPPING, AppStep.MAPPING_CONFIRM,
 
         suggestions = get_unrecognized_suggestions(result.unrecognized)
 
-        for i, sug in enumerate(suggestions):
-            raw_info = result.unrecognized[i]
+        # zip 并行迭代 + 稳定唯一 key（科目名），避免索引错位
+        for sug, raw_info in zip(suggestions, list(result.unrecognized)):
+            uid = sug["raw_name"]
             with st.expander(f"❓ {sug['raw_name']}（大类: {sug['category']}）"):
                 c1, c2 = st.columns([2, 1])
                 with c1:
@@ -258,17 +259,17 @@ if st.session_state.step in (AppStep.MAPPING, AppStep.MAPPING_CONFIRM,
                     st.json({k: v for k, v in sug.get("values", {}).items() if v is not None})
                 with c2:
                     st.caption("LLM 建议（点击后可用）:")
-                    if st.button(f"🤖 获取 AI 建议", key=f"suggest_{i}"):
+                    if st.button(f"🤖 获取 AI 建议", key=f"suggest_{uid}"):
                         with st.spinner("LLM 分析中…"):
                             llm = get_llm_client()
                             llm_result = llm.suggest_mapping([sug])
                             if llm_result:
-                                st.session_state[f"llm_suggest_{i}"] = llm_result[0]
+                                st.session_state[f"llm_suggest_{uid}"] = llm_result[0]
                             else:
                                 st.warning("LLM 未能给出建议")
 
                 # 已有 LLM 建议时显示
-                llm_sug = st.session_state.get(f"llm_suggest_{i}")
+                llm_sug = st.session_state.get(f"llm_suggest_{uid}")
                 if llm_sug:
                     st.info(
                         f"LLM 建议: **{llm_sug.get('suggested_name', '')}** "
@@ -276,7 +277,7 @@ if st.session_state.step in (AppStep.MAPPING, AppStep.MAPPING_CONFIRM,
                         f"[置信度: {llm_sug.get('confidence', '?')}] "
                         f"理由: {llm_sug.get('reason', '')}"
                     )
-                    if st.button("✅ 采纳", key=f"accept_{i}"):
+                    if st.button("✅ 采纳", key=f"accept_{uid}"):
                         # 创建采纳的映射
                         am = AccountMapping(
                             standard_category=sug["category"],
@@ -304,9 +305,9 @@ if st.session_state.step in (AppStep.MAPPING, AppStep.MAPPING_CONFIRM,
                 selected = st.selectbox(
                     "选择管理编码",
                     ["跳过"] + codes,
-                    key=f"manual_select_{i}",
+                    key=f"manual_select_{uid}",
                 )
-                if selected != "跳过" and st.button("✅ 手动确认", key=f"manual_confirm_{i}"):
+                if selected != "跳过" and st.button("✅ 手动确认", key=f"manual_confirm_{uid}"):
                     ref = next(
                         (m for m in STANDARD_TO_MANAGEMENT_MAP
                          if m.management_code == selected),
