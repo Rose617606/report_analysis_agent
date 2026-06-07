@@ -1,0 +1,42 @@
+%%{init: {'theme': 'base', 'themeVariables': {
+  'fontSize': '14px'
+}}}%%
+
+flowchart LR
+    subgraph HUMAN["👤 我负责 · 财务 & 业务判断"]
+        direction TB
+        H1["选题定位<br/>医美管理会计垂直场景"]
+        H2["产品设计<br/>6 模块报告 · 8 步流程"]
+        H3["业务规则<br/>科目映射逻辑 · 阈值三档"]
+        H4["行业知识<br/>上市公司基准 · 归因规则"]
+        H5["验收把关<br/>数字校验 · 归因可信度"]
+    end
+
+    subgraph AI["🤖 AI 编程辅助 · 工程实现"]
+        direction TB
+        A1["数据层<br/>parser · mapping · calculator"]
+        A2["交互层<br/>Streamlit 界面"]
+        A3["智能层<br/>LLM 客户端 · Prompt 骨架"]
+        A4["质量层<br/>测试脚本 · 边界修复"]
+    end
+
+    H1 -.->|"需求输入"| A1
+    H2 -.->|"需求输入"| A2
+    H3 -.->|"规则翻译"| A1
+    H4 -.->|"知识注入"| A3
+    H5 -.->|"反馈迭代"| A4
+
+    HUMAN ~~~ AI
+
+    PRINCIPLE["核心原则<br/>我定规则 · AI 写实现 · 我验结果"]
+
+    HUMAN --> PRINCIPLE
+    AI --> PRINCIPLE
+
+    classDef human fill:#DCFCE7,stroke:#22C55E,stroke-width:2px,color:#14532D
+    classDef ai fill:#EDE9FE,stroke:#8B5CF6,stroke-width:2px,color:#4C1D95
+    classDef principle fill:#FEF3C7,stroke:#F59E0B,stroke-width:2px,color:#78350F
+
+    class H1,H2,H3,H4,H5 human
+    class A1,A2,A3,A4 ai
+    class PRINCIPLE principle

@@ -118,7 +118,8 @@ def _read_csv(path: Path) -> pd.DataFrame:
 def _detect_header_row(df: pd.DataFrame) -> int:
     """找到包含列名关键字的行作为表头。"""
     for idx in range(min(20, len(df))):
-        row_text = " ".join(str(v) for v in df.iloc[idx] if pd.notna(v))
+        # 去除空格后拼接（处理"项  目"等带空格表头）
+        row_text = "".join(str(v).replace(" ", "") for v in df.iloc[idx] if pd.notna(v))
         if any(kw in row_text for kw in HEADER_KEYWORDS):
             return idx
 
@@ -195,18 +196,21 @@ def _parse_rows(df: pd.DataFrame, col_map: ColumnMapping) -> list[RawAccountRow]
 
     for idx in range(len(df)):
         row = df.iloc[idx]
-        name = str(row[name_col]).strip() if pd.notna(row[name_col]) else ""
+        name = str(row.iloc[name_col]).strip() if pd.notna(row.iloc[name_col]) else ""
 
         # 跳过空行
         if not name:
             continue
 
+        # 去空格版本用于关键词匹配（处理"合  计""项  目"等）
+        name_compact = name.replace(" ", "").replace("　", "")
+
         # 跳过合计/小计
-        if any(kw in name for kw in SKIP_KEYWORDS):
+        if any(kw in name_compact for kw in SKIP_KEYWORDS):
             continue
 
         # 跳过纯表头重复行
-        if name in ("项目", "科目"):
+        if name_compact in ("项目", "科目"):
             continue
 
         # 判断是否为一级分类（名称相对短，且后续行归属于它）
@@ -232,19 +236,18 @@ def _parse_rows(df: pd.DataFrame, col_map: ColumnMapping) -> list[RawAccountRow]
     return rows
 
 
-def _find_name_column(df: pd.DataFrame, col_map: ColumnMapping) -> str:
-    """找到科目名称所在的列名。"""
+def _find_name_column(df: pd.DataFrame, col_map: ColumnMapping) -> int:
+    """返回科目名称列的位置索引（避免合并单元格导致的列名重复问题）。"""
+    col_names = [str(c) for c in df.columns]
     # 优先选第一列
-    col0 = str(df.columns[0])
-    if not any(kw in col0.lower() for kw in
+    if not any(kw in col_names[0].lower() for kw in
                ["实际", "预算", "actual", "budget", "金额", "amount", "本期"]):
-        return col0
-    # 如果第一列是数值列，找下一个
-    for col in df.columns:
-        col_str = str(col).lower()
-        if not any(kw in col_str for kw in ["实际", "预算", "actual", "budget", "金额", "amount"]):
-            return str(col)
-    return str(df.columns[0])
+        return 0
+    # 如果第一列是数值列，找下一个非数值列
+    for i, col in enumerate(col_names):
+        if not any(kw in col.lower() for kw in ["实际", "预算", "actual", "budget", "金额", "amount"]):
+            return i
+    return 0
 
 
 def _get_numeric_columns_with_roles(df: pd.DataFrame, col_map: ColumnMapping) -> list[tuple[str, str]]:

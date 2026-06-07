@@ -1,0 +1,52 @@
+%%{init: {'theme': 'base', 'themeVariables': {
+  'primaryColor': '#E8F4FD',
+  'primaryTextColor': '#1a1a2e',
+  'primaryBorderColor': '#4A90D9',
+  'lineColor': '#6B7280',
+  'fontSize': '13px'
+}}}%%
+
+flowchart LR
+    INPUT["📄 标准财务报表<br/>Excel / CSV"]
+
+    subgraph CP["🖥️ 代码 · 解析"]
+        PARSE["文件解析<br/>列映射 · 数值清洗"]
+    end
+
+    subgraph CM["🖥️ 代码 · 映射"]
+        direction TB
+        MAP["预置对照表<br/>精确 / 同义词"]
+        MAP_LLM["LLM 边界建议"]
+        MAP --> MAP_LLM
+    end
+
+    subgraph HU["👤 人工 · 确认"]
+        CONFIRM["映射预览<br/>修正 · 拍板"]
+    end
+
+    subgraph CC["🖥️ 代码 · 计算"]
+        CALC["~35 项指标<br/>毛利率 · YoY · 盈亏平衡"]
+    end
+
+    subgraph LA["🤖 LLM · 语义"]
+        direction TB
+        REPORT["6 模块 BP 报告"]
+        CHAT["对话追问"]
+        REPORT --> CHAT
+    end
+
+    OUTPUT["📊 交付物<br/>报告 + 表格 + 对话"]
+
+    INPUT --> PARSE --> MAP
+    MAP_LLM --> CONFIRM --> CALC --> REPORT
+    CHAT --> OUTPUT
+
+    classDef codeStyle fill:#DBEAFE,stroke:#3B82F6,stroke-width:2px,color:#1E3A5F
+    classDef humanStyle fill:#DCFCE7,stroke:#22C55E,stroke-width:2px,color:#14532D
+    classDef llmStyle fill:#FFEDD5,stroke:#F97316,stroke-width:2px,color:#7C2D12
+    classDef ioStyle fill:#F3F4F6,stroke:#9CA3AF,stroke-width:2px,color:#374151
+
+    class PARSE,MAP,MAP_LLM,CALC codeStyle
+    class CONFIRM humanStyle
+    class REPORT,CHAT llmStyle
+    class INPUT,OUTPUT ioStyle

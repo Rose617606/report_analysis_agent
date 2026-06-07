@@ -27,7 +27,7 @@ def calculate(mapping_result: MappingResult, col_map: ColumnMapping) -> Calculat
     # 核心指标
     # ═══════════════════════════════════════
     revenue_val = rev.get("actual", 0) or 0
-    cost_val = _sum_group(accounts, "COST", "actual")
+    cost_val = _sum_type(accounts, AccountType.COST, "actual")
     gross_profit = revenue_val - cost_val
     gross_margin = gross_profit / revenue_val if revenue_val else None
     net_profit_val = _calc_net_profit(accounts)
@@ -131,7 +131,7 @@ def calculate(mapping_result: MappingResult, col_map: ColumnMapping) -> Calculat
     # ═══════════════════════════════════════
     if col_map.prior_year_col:
         revenue_prior = rev.get("prior_year", 0) or 0
-        cost_prior = _sum_group(accounts, "COST", "prior_year")
+        cost_prior = _sum_type(accounts, AccountType.COST, "prior_year")
         net_prior = revenue_prior - cost_prior - _sum_type(accounts, AccountType.SELLING_EXPENSE, "prior_year") - _sum_type(accounts, AccountType.ADMIN_EXPENSE, "prior_year") - _sum_type(accounts, AccountType.FINANCE_EXPENSE, "prior_year")
 
         revenue_yoy = (revenue_val - revenue_prior) / revenue_prior if revenue_prior else None

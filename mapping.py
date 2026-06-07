@@ -46,23 +46,7 @@ STANDARD_TO_MANAGEMENT_MAP: list[AccountMapping] = [
         controllability_tier=ControllabilityTier.LOOSE,
     ),
 
-    # ── 成本类 ──
-    AccountMapping(
-        standard_category="营业成本",
-        standard_sub_name="营业成本",
-        management_code="COST",
-        management_name="营业成本",
-        account_type=AccountType.COST,
-        controllability_tier=ControllabilityTier.SEMI,
-    ),
-    AccountMapping(
-        standard_category="营业成本",
-        standard_sub_name="主营业务成本",
-        management_code="COST",
-        management_name="主营业务成本",
-        account_type=AccountType.COST,
-        controllability_tier=ControllabilityTier.SEMI,
-    ),
+    # ── 成本类（不含通用汇总项"营业成本"，类似销售/管理费用只有明细子项）──
     AccountMapping(
         standard_category="营业成本",
         standard_sub_name="材料成本",
