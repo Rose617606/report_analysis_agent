@@ -1,6 +1,37 @@
+> **English Summary** *(Full Chinese documentation below)*
+>
+> **Financial Report Analysis AI Agent** — Management accounting & KPI analyzer built with **Python, Streamlit, OpenAI SDK, pandas, openpyxl, and Pydantic**, engineered around one rule: **100% deterministic code for math, LLMs strictly for reasoning and narrative.**
+>
+> - **Zero LLM Math Errors:** Python computes account mapping, gross margin, YoY growth, and break-even metrics deterministically via Pydantic contracts.
+> - **HITL + 6-Module Executive Report:** Human confirmation locks unmapped accounts before generating an executive BP report with industry benchmarks, multi-turn Q&A, and one-click Excel export.
+> - *Localization:* Built on Chinese management accounting statements; the deterministic-KPI + LLM-attribution pattern translates directly to US/EU P&L and SMB/SaaS reporting.
+
+---
+
 # 报告分析 Agent — 医美行业管理会计分析
 
 **上传标准财务报表，代码做科目映射和指标计算，LLM 生成财务 BP 分析报告，支持对话追问。**
+
+---
+
+## 快速开始
+
+```bash
+# 1. 安装依赖
+pip install pydantic-settings pandas openpyxl openai streamlit
+
+# 2. 配置 API Key（兼容 OpenAI / DeepSeek 等）
+cp .env.example .env
+# 编辑 .env，填入 OPENAI_API_KEY 和 OPENAI_BASE_URL（用 DeepSeek 无需改代码）
+
+# 3. 启动应用
+streamlit run app.py
+
+# 4. 浏览器打开 http://localhost:8501
+#    上传 data/财务报表_模拟单院_202406.xlsx 走完整流程
+```
+
+**Demo 数据**：`data/财务报表_模拟单院_202406.xlsx` — 模拟单体医美医院 2024年6月 标准财务报表，含利润表主体 + 4 张附表（营业成本/销售费用/管理费用/财务费用明细），35 行科目，基于华韩/朗姿/瑞丽三家上市公司行业均值等比推算。
 
 ---
 
@@ -127,7 +158,7 @@ LLM 会算错 2+3，但不会理解错"广告费增速超过收入增速意味�
 | 薪酬占收入 | 31~36% | > 38% | 华韩/瑞丽 |
 | 预收款/收入 | 20~40% | < 15% | 华韩/瑞丽 |
 
-完整年报数据见 `data/financial-reports/markdown/`。
+完整年报数据见 `data/financial-reports/markdown/`，行业基准阈值配置见 `config.py`，Demo 模拟数据见 `data/财务报表_模拟单院_202406.xlsx`。
 
 ---
 
